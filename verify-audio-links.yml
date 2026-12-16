@@ -1,0 +1,33 @@
+name: Verify Archive.org Audio Links
+
+"on":
+  workflow_dispatch:
+
+jobs:
+  verify-audio-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify all 1,844 audio links
+        run: npx --yes tsx scripts/check_audio_links.ts
+
+      - name: Upload complete audio-link report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: albani-audio-link-check-report
+          path: audio-link-check-report.json
+          if-no-files-found: warn
+          retention-days: 30
